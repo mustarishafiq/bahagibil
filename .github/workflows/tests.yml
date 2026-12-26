@@ -24,6 +24,7 @@ jobs:
           curl -fsS -H 'Accept: application/json' -d sample=1 localhost:8080/api/bills | tee bill.json
           curl -fsS -o /dev/null "localhost:8080/b/$(jq -r .token bill.json)/photo"
       - name: A photo can be uploaded. Without a key, it is kept to type from
-        run: curl -fsS -H 'Accept: application/json' -F photo=@sample/receipt.jpg localhost:8080/api/bills | grep not_read
+        run: |
+          curl -fsS -H 'Accept: application/json' -F photo=@sample/receipt.jpg localhost:8080/api/bills | grep not_read
       - if: failure()
         run: docker compose logs
