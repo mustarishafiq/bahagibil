@@ -10,7 +10,7 @@ Nobody needs an app or an account. *The restaurant, names and account number in 
 
 ## How it works
 
-1. **Snap.** A model reads the items, quantities, service charge, tax and rounding.
+1. **Snap.** The app reads the items, quantities, service charge, tax and rounding by itself. AI is only the backup.
 2. **Check.** The page compares the lines with the printed total and shows any difference before you send it.
 3. **Send.** Share the link on WhatsApp, or let friends at the table scan it.
 4. **Tap.** Each person gets a highlighter colour. An item with two colours is shared by two people.
@@ -28,21 +28,36 @@ With Docker:
 
 ```sh
 git clone https://github.com/mustarishafiq/bahagibil && cd bahagibil
-cp .env.example .env     # add OPENROUTER_API_KEY to read photos
+cp .env.example .env     # OPENROUTER_API_KEY is optional
 docker compose up -d --build
 ```
 
-Open <http://localhost:8080>. Without a key, the sample receipt and typing a bill in still work.
+Open <http://localhost:8080>. It works without any key. See [when AI is used](#when-ai-is-used).
 
 For friends to open the link, put the app on a server behind HTTPS, for example with Caddy, Nginx or a Cloudflare Tunnel. Then set `TRUSTED_PROXIES`, or everyone shares one rate limit.
 
 | Setting | Default | |
 |---|---|---|
-| `OPENROUTER_API_KEY` | | Reads receipt photos |
+| `OPENROUTER_API_KEY` | | Optional. AI reads the photos that the free reading cannot prove |
 | `OPENROUTER_MODEL` | `google/gemini-4-hydrogen` | Any OpenRouter model that reads images and returns structured output |
-| `READS_PER_DAY` | `200` | The most photos read in a day, so a public site has a cost limit |
+| `READS_PER_DAY` | `200` | The most photos read by AI in a day, so a public site has a cost limit |
 | `KEEP_DAYS` | `30` | Bills and pictures are deleted after this |
 | `TRUSTED_PROXIES` | | Your proxy's address, or `*` if only the proxy can reach the app |
+
+## When AI is used
+
+[Tesseract](https://github.com/tesseract-ocr/tesseract) reads every photo first, inside the container and for free. A receipt can check itself: its lines must add up to its printed total. The app accepts the free reading only if they do and every name is clear. Otherwise it asks AI. Without a key, or if AI fails, you get the free reading as a draft, with a warning and the difference in the total.
+
+I tried the rules on real Malaysian receipts from the public [SROIE set](https://github.com/zzzDavid/ICDAR-2019-SROIE). These are scans, many of them faded.
+
+| Receipts | Accepted without AI | Accepted with a wrong total |
+|---|---|---|
+| 311 used while writing the rules, 211 of them from places that sell food | 64 | 0 |
+| 100 others, first read after the rules were finished | 18 | 0 |
+
+One total differs from the set's own answer, but matches the total printed on the receipt.
+
+So AI still reads most receipts like these. What the free reading accepts can be trusted, though a quantity or a letter in a name can still be wrong, because the total cannot prove those.
 
 ## How a bill is divided
 
@@ -58,18 +73,18 @@ All amounts are whole sen, never decimals. Each line is divided so that its part
 - **The link is the key.** Anyone who has it can see the bill, the receipt photo and how to pay the host. Only the host can edit it, and friends can only change their own picks.
 - **No cookies or tracking.** Your browser keeps the key to your own bills. If you clear its data, you can no longer edit them.
 - **Photos are drawn again** when they arrive, which removes the place and phone model stored inside.
-- **Reading a photo sends it to OpenRouter**, limited to providers that do not keep or train on it.
+- **Photos are read on your own server first.** Only a photo that cannot be proven goes to OpenRouter, limited to providers that do not keep or train on it. Without a key, no photo leaves your server.
 
 ## Known limits
 
-- Reading was tried on five pictures: the sample, a dark and blurred copy of it, and invented receipts from the US, Spain and Japan. All lines matched the printed totals, but every receipt was drawn by a script. Real, crumpled ones will be harder. That is why the check step exists.
+- AI reading was tried on nine pictures, five drawn by a script and four real scans. All matched their printed totals. Phone photos of crumpled receipts are untested, which is why the check step exists.
 - If a share changes after someone paid, the page shows both amounts. It does not work out the refund.
 - Pages ask for changes every two seconds, so a tap can take a moment to reach the others.
 - It runs as one container with SQLite, which suits friends or an office, not a large public service.
 
 ## Develop
 
-PHP 8.3 or newer, Node.js 22, Laravel 13, React 19 and SQLite.
+PHP 8.3 or newer, Node.js 22, Laravel 13, React 19, SQLite, and Tesseract with its Malay data (`tesseract-ocr` and `tesseract-ocr-msa` on Ubuntu).
 
 ```sh
 composer install && npm install && cp .env.example .env

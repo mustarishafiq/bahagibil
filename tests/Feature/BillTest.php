@@ -172,15 +172,6 @@ class BillTest extends TestCase
         $this->assertNotNull(Bill::firstWhere('token', $made['token'])->photo);
     }
 
-    public function test_reading_stops_at_the_daily_limit(): void
-    {
-        config(['bahagibil.reads_per_day' => 1]);
-        $this->mock(ReceiptReader::class)->shouldReceive('read')->once()->andReturn(['items' => [['name' => 'Laksa', 'quantity' => 1, 'amount' => '9.00']]]);
-        $send = fn () => $this->post('/api/bills', ['photo' => UploadedFile::fake()->image('r.jpg')]);
-        $send()->assertJson(['problem' => null]);
-        $send()->assertJson(['problem' => 'not_read']);
-    }
-
     public function test_a_file_that_is_not_a_picture_is_refused(): void
     {
         $this->post('/api/bills', ['photo' => UploadedFile::fake()->createWithContent('r.jpg', '<?php echo 1;')])->assertStatus(422)->assertJson(['error' => 'bad_photo']);

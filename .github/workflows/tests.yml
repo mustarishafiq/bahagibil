@@ -8,6 +8,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with: { php-version: "8.3", extensions: "exif, gd, pdo_sqlite", coverage: none }
+      - run: sudo apt-get update -q && sudo apt-get install -yq tesseract-ocr tesseract-ocr-msa
       - run: composer install --no-interaction
       - run: vendor/bin/pint --test
       - run: php artisan test
@@ -23,8 +24,9 @@ jobs:
           curl -fsS -o /dev/null "localhost:8080$(grep -o '/build/assets/app-[^"]*\.js' page.html | head -1)"
           curl -fsS -H 'Accept: application/json' -d sample=1 localhost:8080/api/bills | tee bill.json
           curl -fsS -o /dev/null "localhost:8080/b/$(jq -r .token bill.json)/photo"
-      - name: A photo can be uploaded. Without a key, it is kept to type from
+      - name: A photo is read inside the container, without an AI key
         run: |
-          curl -fsS -H 'Accept: application/json' -F photo=@sample/receipt.jpg localhost:8080/api/bills | grep not_read
+          curl -fsS -H 'Accept: application/json' -F photo=@sample/receipt.jpg localhost:8080/api/bills | tee bill.json
+          curl -fsS -H 'Accept: application/json' -H "X-Key: $(jq -r .key bill.json)" "localhost:8080/api/bills/$(jq -r .token bill.json)" | jq -e '(.items | length) == 7 and .printedTotal == 13040 and .hardToRead == false'
       - if: failure()
         run: docker compose logs

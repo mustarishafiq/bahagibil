@@ -30,9 +30,6 @@ final class OpenRouterReader implements ReceiptReader
 
     public function read(string $path): array
     {
-        if ($this->key === '') {
-            throw new ReadingFailed('OPENROUTER_API_KEY is not set');
-        }
         try {
             $response = Http::withToken($this->key)->timeout(60)->post('https://openrouter.ai/api/v1/chat/completions', [
                 'model' => $this->model,

@@ -12,7 +12,6 @@ use App\Reading\ReceiptReader;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -36,7 +35,6 @@ class BillController extends Controller
         } elseif ($request->hasFile('photo')) {
             $photo = Picture::store($request->file('photo'), 2000);
             try {
-                $this->countRead();
                 $answer = $reader->read(Storage::path($photo));
             } catch (ReadingFailed $e) {
                 // The photo is kept, so the bill can still be typed in from it.
@@ -63,15 +61,6 @@ class BillController extends Controller
         });
 
         return response()->json(['token' => $bill->token, 'key' => $key, 'problem' => $problem], 201);
-    }
-
-    private function countRead(): void
-    {
-        $counter = 'reads-'.now()->toDateString();
-        Cache::add($counter, 0, now()->addDays(2));
-        if (Cache::increment($counter) > config('bahagibil.reads_per_day')) {
-            throw new ReadingFailed('READS_PER_DAY is used up');
-        }
     }
 
     public function show(Request $request, Bill $bill): JsonResponse|Response

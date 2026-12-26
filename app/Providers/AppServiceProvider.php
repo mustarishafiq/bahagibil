@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Reading\FreeFirstReader;
 use App\Reading\OpenRouterReader;
 use App\Reading\ReceiptReader;
+use App\Reading\TesseractReader;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -14,7 +16,11 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(ReceiptReader::class, fn () => new OpenRouterReader(config('bahagibil.model'), (string) config('bahagibil.openrouter_key')));
+        $this->app->bind(ReceiptReader::class, function () {
+            $key = (string) config('bahagibil.openrouter_key');
+
+            return new FreeFirstReader(new TesseractReader, $key === '' ? null : new OpenRouterReader(config('bahagibil.model'), $key), config('bahagibil.reads_per_day'));
+        });
     }
 
     public function boot(): void
