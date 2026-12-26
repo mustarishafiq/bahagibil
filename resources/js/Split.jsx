@@ -1,5 +1,6 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
+import Food from './Food'
 import { ink, money, saved, useCount, useShell } from './lib'
 import Panel, { Confirm, Cross, Minus, Plus, Tick } from './Panel'
 
@@ -49,7 +50,7 @@ export default function Split({ bill, send, onEdit }) {
                     </>
                 ) : <Join send={send} />}
 
-                <div className="paper receipt">
+                <div className="lift"><div className="paper receipt">
                     <ul>
                         {items.map((item) => <Item key={item.id} item={item} bill={bill} active={active} pen={pen} pick={pick} />)}
                     </ul>
@@ -57,17 +58,19 @@ export default function Split({ bill, send, onEdit }) {
                         {bill.charges.map((c) => <div key={c.id}><dt>{c.name}</dt><dd>{money(c.amount, bill)}</dd></div>)}
                         <div className="grand"><dt>{t('total')}</dt><dd>{money(bill.total, bill)}</dd></div>
                     </dl>
-                </div>
+                </div></div>
             </div>
 
             <section className="stubs" aria-label={t('sharesTitle')}>
                 <h2>{t('sharesTitle')}</h2>
+                <Ring bill={bill} pen={pen} finished={finished} />
                 <p className={finished ? 'state done' : 'state'} aria-live="polite">
                     {finished ? <><Tick /> {t('allPaid')}</> : bill.unpicked === 0 ? <><Tick /> {t('allPicked')}</> : <><span>{t('unpicked')}</span> <b>{money(bill.unpicked, bill)}</b></>}
                 </p>
                 <ul>
                     {people.map((p) => (
                         <li key={p.id} className={p.paid !== null ? 'stub is-paid' : 'stub'} style={{ '--pen': pen[p.id] }}>
+                            <span className="face" aria-hidden="true">{p.name.slice(0, 1).toUpperCase()}</span>
                             <span className="who">{p.id === bill.me ? t('you', { name: p.name }) : p.name}</span>
                             <Amount value={p.share} bill={bill} />
                             <span className="stub-state">
@@ -122,6 +125,28 @@ function Amount({ value, bill }) {
     return <b className="amount">{money(useCount(value), bill)}</b>
 }
 
+/** The bill as a plate. Each person colours in their share, and grey is what nobody has picked. */
+function Ring({ bill, pen, finished }) {
+    const { t } = useShell()
+    const picked = bill.total > 0 ? Math.round((1 - bill.unpicked / bill.total) * 100) : 0
+    let from = 0
+    return (
+        <div className={finished ? 'ring finished' : 'ring'} aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="49" className="ring-base" />
+                {bill.people.map((p) => {
+                    const part = bill.total > 0 ? Math.max(0, p.share / bill.total * 100) : 0
+                    const start = from
+                    from += part
+                    return <circle key={p.id} cx="60" cy="60" r="49" pathLength="100" className="ring-part" style={{ stroke: pen[p.id], strokeDasharray: `${part} ${100 - part}`, strokeDashoffset: -start }} />
+                })}
+            </svg>
+            <div className="ring-in">{finished ? <Tick /> : <b>{picked}%</b>}<span>{t(finished ? 'paid' : 'pickedShort')}</span></div>
+            {finished && bill.people.flatMap((p, i) => [0, 1, 2, 3].map((k) => <i key={`${p.id}-${k}`} className="scrap" style={{ background: pen[p.id], '--turn': `${(i * 4 + k) * 360 / (bill.people.length * 4)}deg` }} />))}
+        </div>
+    )
+}
+
 function Item({ item, bill, active, pen, pick }) {
     const { t } = useShell()
     const picks = bill.picks[item.id] ?? {}
@@ -135,6 +160,7 @@ function Item({ item, bill, active, pen, pick }) {
                 {pickers.map((p) => <i key={p.id} style={{ background: pen[p.id], flexGrow: picks[p.id] }} />)}
                 {left > 0 && taken > 0 && <i className="gap" style={{ flexGrow: left }} />}
             </span>
+            <Food key={mine ? 'mine' : 'not'} name={item.name} className={mine ? 'hop' : ''} />
             <span className="item-name">{item.quantity > 1 && <b>{item.quantity} x </b>}{item.name}</span>
             <span className="item-amount">{money(item.amount, bill)}</span>
             <span className="item-who">
@@ -188,7 +214,7 @@ function Share({ bill, place, onClose }) {
                 <a className="button big" href={`https://wa.me/?text=${encodeURIComponent(t('message', { place, total: money(bill.total, bill), link }))}`} target="_blank" rel="noreferrer">{t('whatsapp')}</a>
                 <button type="button" className="button quiet" onClick={() => copy(link)}>{copied ? <><Tick /> {t('copied')}</> : t('copy')}</button>
             </div>
-            <div className="link-qr"><QRCodeSVG value={link} size={176} title={t('linkQrAlt')} fgColor="#3a0a1f" /><p>{t('scanHere')}</p></div>
+            <div className="link-qr"><QRCodeSVG value={link} size={176} title={t('linkQrAlt')} fgColor="#10261d" /><p>{t('scanHere')}</p></div>
         </Panel>
     )
 }

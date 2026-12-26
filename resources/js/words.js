@@ -74,6 +74,7 @@ const words = {
     leftOver: ['{n} left', 'Baki {n}'],
     sharesTitle: ['Who owes what', 'Bahagian setiap orang'],
     unpicked: ['Not picked yet', 'Belum dipilih'],
+    pickedShort: ['picked', 'dipilih'],
     allPicked: ['Every item is picked', 'Semua item sudah dipilih'],
     allPaid: ['Everyone has paid. Done!', 'Semua sudah bayar. Selesai!'],
     payer: ['Paid the restaurant', 'Bayar di kedai'],

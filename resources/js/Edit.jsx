@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { money, shrink, toMinor, toText, useCount, useShell } from './lib'
+import Food from './Food'
 import Panel, { Cross, Plus, Tick } from './Panel'
 
 let nextRow = 1
@@ -52,7 +53,7 @@ export default function Edit({ bill, send, onDone }) {
                 {bill.hardToRead && <p className="warn">{t('hardToRead')}</p>}
                 {!typed && <button type="button" className="button quiet only-small" onClick={() => setPhotoOpen(true)}>{t('seePhoto')}</button>}
 
-                <div className="paper form-paper">
+                <div className="lift"><div className="paper form-paper">
                     <label className="field"><span>{t('place')}</span><input value={merchant} maxLength="60" onChange={(e) => setMerchant(e.target.value)} /></label>
                     <h2>{t('items')}</h2>
                     <Rows rows={items} change={changer(setItems)} remove={remover(setItems)} least={1} />
@@ -70,7 +71,7 @@ export default function Edit({ bill, send, onDone }) {
                                 <button type="button" className="link" onClick={() => setCharges([...charges, { ...row(null, decimals), name: t('difference'), amount: toText(gap, decimals) }])}>{t('addDifference', { amount: money(gap, bill) })}</button>
                             </div>)}
                     </div>
-                </div>
+                </div></div>
 
                 <section className="pay-setup">
                     <h2>{t('whoPaid')}</h2>
@@ -107,6 +108,7 @@ function Rows({ rows, change, remove, least, charge = false }) {
         <ul className={charge ? 'rows charge-rows' : 'rows'}>
             {rows.map((r) => (
                 <li key={r.row}>
+                    {!charge && <Food name={r.name} />}
                     {!charge && <input className="in-quantity" aria-label={t('quantity')} type="number" min="1" max="99" required value={r.quantity} onChange={(e) => change(r.row, { quantity: e.target.value })} />}
                     <input className="in-name" aria-label={t(charge ? 'chargeName' : 'itemName')} placeholder={t(charge ? 'chargeName' : 'itemName')} maxLength="80" required value={r.name} onChange={(e) => change(r.row, { name: e.target.value })} />
                     <input className="in-amount" aria-label={t(charge ? 'amount' : 'lineTotal')} placeholder="0.00" inputMode={charge ? 'text' : 'decimal'} required value={r.amount} onChange={(e) => change(r.row, { amount: e.target.value })} />

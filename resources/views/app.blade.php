@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#f79fb4">
+    <meta name="theme-color" content="#e3e9e6">
     <title>BahagiBil</title>
     <meta property="og:title" content="BahagiBil">
     <meta property="og:description" content="Tap what you had and see your share. Tekan apa yang anda makan, terus nampak bahagian anda.">

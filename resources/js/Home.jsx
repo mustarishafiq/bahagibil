@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { call, saved, shrink, useShell } from './lib'
 import { Camera } from './Panel'
+import Food from './Food'
 
 export default function Home() {
     const { t, go, tell, language } = useShell()
@@ -36,6 +37,7 @@ export default function Home() {
         return (
             <main className="reading" role="status">
                 <div className="scan">{busy.preview ? <img src={busy.preview} alt="" /> : <div className="blank" />}</div>
+                <div className="served" aria-hidden="true">{['rice', 'icedTea', 'satay', 'soup', 'roti'].map((kind) => <Food key={kind} kind={kind} />)}</div>
                 <h1>{t(busy.preview ? 'reading' : 'loading')}</h1>
                 {busy.preview && <p>{t('readingWait')}</p>}
             </main>
@@ -70,30 +72,34 @@ export default function Home() {
     )
 }
 
-/** The whole idea in one picture: three friends mark one receipt. */
+/** The whole idea in one picture: friends at a table mark one receipt, and each dish finds its owner. */
 function Demo() {
     const rows = [
         ['Nasi goreng', '12.90', ['Mei']],
-        ['Mee goreng', '10.50', ['Ali']],
+        ['Teh ais', '3.50', ['Ali']],
         ['Ikan bakar', '38.00', ['Ali', 'Mei', 'Ravi']],
-        ['Sirap bandung', '4.50', ['Ravi']],
         ['Satay ayam', '24.00', ['Ravi', 'Ali']],
+        ['Cendol', '8.50', ['Ravi']],
     ]
     const pens = { Ali: 0, Mei: 1, Ravi: 2 }
-    let n = 0
     return (
         <div className="demo" aria-hidden="true">
-            <div className="paper">
-                <p className="shop">Restoran Selera Bayu</p>
-                {rows.map(([name, amount, who]) => (
-                    <div className="demo-row" key={name}>
-                        <span className="mark">{who.map((p) => <i key={p} style={{ background: `var(--pen-${pens[p]})`, animationDelay: `${0.5 + n++ * 0.22}s` }} />)}</span>
-                        <span>{name}</span><span>{amount}</span>
-                    </div>
+            <div className="table">
+                {rows.map(([name, , who], i) => (
+                    <span key={name} className={`dish dish-${i}`} style={{ '--at': `${0.5 + i * 0.4}s`, '--ring': `conic-gradient(${who.map((p, k) => `var(--pen-${pens[p]}) ${k / who.length}turn ${(k + 1) / who.length}turn`).join(', ')})` }}><Food name={name} /></span>
                 ))}
+                <div className="lift"><div className="paper">
+                    <p className="shop">Restoran Selera Bayu</p>
+                    {rows.map(([name, amount, who], i) => (
+                        <div className="demo-row" key={name}>
+                            <span className="mark">{who.map((p, k) => <i key={p} style={{ background: `var(--pen-${pens[p]})`, animationDelay: `${0.5 + i * 0.4 + k * 0.12}s` }} />)}</span>
+                            <span>{name}</span><span>{amount}</span>
+                        </div>
+                    ))}
+                </div></div>
             </div>
-            <ul className="demo-people">{[['Mei', '25.57'], ['Ali', '35.17'], ['Ravi', '29.16']].map(([name, amount]) => (
-                <li key={name} style={{ '--pen': `var(--pen-${pens[name]})` }}><span>{name}</span><b>RM {amount}</b></li>
+            <ul className="demo-people">{[['Mei', '25.57'], ['Ali', '28.17'], ['Ravi', '33.16']].map(([name, amount], i) => (
+                <li key={name} style={{ '--pen': `var(--pen-${pens[name]})`, animationDelay: `${2.7 + i * 0.12}s` }}><span>{name}</span><b>RM {amount}</b></li>
             ))}</ul>
         </div>
     )

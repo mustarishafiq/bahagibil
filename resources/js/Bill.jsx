@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Edit from './Edit'
+import Food from './Food'
 import { call, saved, useShell } from './lib'
 import Split from './Split'
 
@@ -69,6 +70,7 @@ export default function Bill({ token }) {
     if (problem) {
         return (
             <main className="reading">
+                <Food kind="plate" className="empty" />
                 <h1>{t(problem)}</h1>
                 <button type="button" className="button" onClick={() => go('/')}>{t('startNew')}</button>
             </main>
