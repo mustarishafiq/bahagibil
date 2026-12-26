@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-google/gemini-4-hydrogen}
+      READS_PER_DAY: ${READS_PER_DAY:-200}
+      KEEP_DAYS: ${KEEP_DAYS:-30}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+    ports: ["${BIND:-127.0.0.1}:${PORT:-8080}:8080"]
+    # Bills and pictures.
+    volumes: ["data:/app/storage/app/private"]
+volumes:
+  data:

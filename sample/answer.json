@@ -1,0 +1,58 @@
+{
+    "merchant": "RESTORAN SELERA BAYU",
+    "country": "MY",
+    "currency": "MYR",
+    "total": "130.40",
+    "items": [
+        {
+            "name": "Nasi Goreng Kampung",
+            "amount": "12.90",
+            "quantity": 1
+        },
+        {
+            "name": "Mee Goreng Mamak",
+            "amount": "10.50",
+            "quantity": 1
+        },
+        {
+            "name": "Ikan Bakar Pedas",
+            "amount": "38.00",
+            "quantity": 1
+        },
+        {
+            "name": "Teh Ais",
+            "amount": "14.00",
+            "quantity": 4
+        },
+        {
+            "name": "Satay Ayam 10 cucuk",
+            "amount": "24.00",
+            "quantity": 2
+        },
+        {
+            "name": "Sirap Bandung",
+            "amount": "4.50",
+            "quantity": 1
+        },
+        {
+            "name": "Cendol",
+            "amount": "8.50",
+            "quantity": 1
+        }
+    ],
+    "charges": [
+        {
+            "name": "Service Charge 10%",
+            "amount": "11.24"
+        },
+        {
+            "name": "SST 6%",
+            "amount": "6.74"
+        },
+        {
+            "name": "Rounding",
+            "amount": "0.02"
+        }
+    ],
+    "hard_to_read": false
+}
