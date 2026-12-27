@@ -8,6 +8,10 @@
 
 Nobody needs an app or an account. *The restaurant, names and account number in these pictures are invented.*
 
+<p>
+  <a href="https://ko-fi.com/mustarishafiq"><img src="docs/images/ko-fi.png" alt="Support on Ko-fi" width="160"></a>
+</p>
+
 ## How it works
 
 1. **Snap.** The app reads the items, quantities, service charge, tax and rounding by itself. AI is only the backup.
@@ -99,6 +103,14 @@ php artisan test
 | `app/Reading/` | From photo to lines |
 | `resources/js/Split.jsx` | The receipt people tap on |
 | `resources/js/words.js` | Every sentence, English and Malay side by side |
+
+## Support BahagiBil
+
+BahagiBil is free and has no ads. If it settled a dinner for you, a coffee helps keep it going.
+
+<p>
+  <a href="https://ko-fi.com/mustarishafiq"><img src="docs/images/ko-fi.png" alt="Support on Ko-fi" width="160"></a>
+</p>
 
 ## License
 
